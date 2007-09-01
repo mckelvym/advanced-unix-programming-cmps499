@@ -1,0 +1,1389 @@
+Mark McKelvy
+CMPS499: Advanced Unix Programming
+September 1, 2007
+HW2
+
+--------------------------------------------------------------------------------
+File: input.C 
+
+--------------------------------------------------------------------------------
+/*------------------------------------------------------------------------*/
+// REG52.H
+
+ // Header file for generic 80C52 and 80C32 microcontroller.
+// Copyright (c) 1988-2001 Keil Elektronik GmbH and Keil Software, Inc.
+// All rights reserved.
+ /*--------------------------------------------------------------------------*/
+
+/*  BYTE Registers  */
+sfr P0    = 0x80;
+sfr P1    = 0x90;
+sfr P2    = 0xA0;
+sfr P3    = 0xB0;
+sfr PSW   = 0xD0;
+sfr ACC   = 0xE0;
+sfr B     = 0xF0;
+sfr SP    = 0x81;
+sfr DPL   = 0x82;
+sfr DPH   = 0x83;
+sfr PCON  = 0x87;
+sfr TCON  = 0x88;
+sfr TMOD  = 0x89;
+sfr TL0   = 0x8A;
+sfr TL1   = 0x8B;
+sfr TH0   = 0x8C;
+sfr TH1   = 0x8D;
+sfr IE    = 0xA8;
+sfr IP    = 0xB8;
+sfr SCON  = 0x98;
+sfr SBUF  = 0x99;
+
+/*  8052 Extensions  */
+sfr T2CON  = 0xC8;
+sfr RCAP2L = 0xCA;
+sfr RCAP2H = 0xCB;
+sfr TL2    = 0xCC;
+sfr TH2    = 0xCD;
+
+
+/*  BIT Registers  */
+/*  PSW  */
+sbit CY    = PSW^7;
+sbit AC    = PSW^6;
+sbit F0    = PSW^5;
+sbit RS1   = PSW^4;
+sbit RS0   = PSW^3;
+sbit OV    = PSW^2;
+sbit P     = PSW^0; //8052 only
+
+/*  TCON  */
+sbit TF1   = TCON^7;
+sbit TR1   = TCON^6;
+sbit TF0   = TCON^5;
+sbit TR0   = TCON^4;
+sbit IE1   = TCON^3;
+sbit IT1   = TCON^2;
+sbit IE0   = TCON^1;
+sbit IT0   = TCON^0;
+
+/*  IE  */
+sbit EA    = IE^7;
+sbit ET2   = IE^5; //8052 only
+sbit ES    = IE^4;
+sbit ET1   = IE^3;
+sbit EX1   = IE^2;
+sbit ET0   = IE^1;
+sbit EX0   = IE^0;
+
+/*  IP  */
+sbit PT2   = IP^5;
+sbit PS    = IP^4;
+sbit PT1   = IP^3;
+sbit PX1   = IP^2;
+sbit PT0   = IP^1;
+sbit PX0   = IP^0;
+
+/*  P3  */
+sbit RD    = P3^7;
+sbit WR    = P3^6;
+sbit T1    = P3^5;
+sbit T0    = P3^4;
+sbit INT1  = P3^3;
+sbit INT0  = P3^2;
+sbit TXD   = P3^1;
+sbit RXD   = P3^0;
+
+/*  SCON  */
+sbit SM0   = SCON^7;
+sbit SM1   = SCON^6;
+sbit SM2   = SCON^5;
+sbit REN   = SCON^4;
+sbit TB8   = SCON^3;
+sbit RB8   = SCON^2;
+sbit TI    = SCON^1;
+sbit RI    = SCON^0; /* some text */
+
+/*  P1  */
+sbit T2EX  = P1^1; // 8052 only
+sbit T2    = P1^0; // 8052 only
+
+/*  T2CON  */
+sbit TF2    = T2CON^7;
+sbit EXF2   = T2CON^6;
+sbit RCLK   = T2CON^5;
+sbit TCLK   = T2CON^4;
+sbit EXEN2  = T2CON^3;
+sbit TR2    = T2CON^2;
+sbit C_T2   = T2CON^1;
+sbit CP_RL2 = T2CON^0;
+
+
+--------------------------------------------------------------------------------
+File: input.txt 
+
+--------------------------------------------------------------------------------
+Moby-Dick[1] is a novel by Herman Melville. Written in 1851, the story
+recounts the adventures of its central character, Ishmael and his
+voyage on the whaling ship Pequod, commanded by Captain
+Ahab. Believing he has signed on to an average ship, Ishmael soon
+learns that Ahab intends to use the Pequod and her crew, not to hunt
+whales for market trade but rather to hunt one specific whale; Moby
+Dick, a great white whale known throughout the maritime world for his
+legendary size and ferocity. In a previous encounter the whale
+destroyed Ahab's ship and in the process, caused the captain to lose
+his leg. Ahab now intends to extract revenge, not only for himself but
+for everyone Moby Dick has injured by hunting him to the death. 
+
+In telling an apparently simple story Melville employs stylised
+language, symbolism and metaphor to explore an number of complex
+themes which he belives are universal. Through the main character's
+journey the concepts of class and social status, good and evil and
+finally, the existence of God are all examined as Ishmael attempts to
+determine what his personal beliefs are and who he is as an
+individual. The narrator's reflections, along with his descriptions of
+a salior's life aboard a whaling ship are woven into the narrative
+along with Shakespearean literary devices such as stage directions,
+extended soliloquies and asides' 
+
+Often considered the epitome of American Romanticism, Moby Dick was
+first published by Richard Bentley in London on October 18, 1851 in an
+expurgated three-volume edition entitled The Whale, and later as one
+massive volume, by New York City publisher Harper and Brothers as
+Moby-Dick; or, The Whale on November 14, 1851. The first line of
+Chapter One—"Call me Ishmael."—is one of the most famous in
+literature. Although the book initially received negative reviews,
+Moby-Dick is now considered one of the greatest novels in the English
+language and has secured Melville's place among America's greatest
+writers. 
+page 57
+
+Next morning, Monday, after disposing of the embalmed head to a
+barber, for a block, I settled my own and comrade's bill; using,
+however, my comrade's money. The grinning landlord, as well as the
+boarders, seemed amazingly tickled at the sudden friendship which had
+sprung up between me and Queequeg - especially as Peter Coffin's cock
+and bull stories about him had previously so much alarmed me
+concerning the very person whom I now companied with. 
+
+We borrowed a wheelbarrow, and embarking our things, including my own
+poor carpet-bag, and Queequeg's canvas sack and hammock, away we went
+down to "the Moss," the little Nantucket packet schooner moored at the
+wharf. As we were going along the people stared; not at Queequeg so
+much - for they were used to seeing cannibals like him in their
+streets, - but at seeing him and me upon such confidential terms. But
+we heeded them not, going along wheeling the barrow by turns, and
+Queequeg now and then stopping to adjust the sheath on his harpoon
+barbs. I asked him why he carried such a troublesome thing with him
+ashore, and whether all whaling ships did not find their own
+harpoons. To this, in substance, he replied, that though what I hinted
+was true enough, yet he had a particular affection for his own
+harpoon, because it was of assured stuff, well tried in many a mortal
+combat, and deeply intimate with the hearts of whales. In short, like
+many inland reapers and mowers, who go into the farmers' meadows armed
+with their own scythes - though in no wise obliged to furnished them -
+even so, Queequeg, for his own private reasons, preferred his own
+harpoon. 
+
+Shifting the barrow from my hand to his, he told me a funny story
+about the first wheelbarrow he had ever seen. It was in Sag
+Harbor. The owners of his ship, it seems, had lent him one, 
+page 58
+
+in which to carry his heavy chest to his boarding house. Not to seem
+ignorant about the thing - though in truth he was entirely so,
+concerning the precise way in which to manage the barrow - Queequeg
+puts his chest upon it; lashes it fast; and then shoulders the barrow
+and marches up the wharf. "Why," said I, "Queequeg, you might have
+known better than that, one would think. Didn't the people laugh?" 
+
+Upon this, he told me another story. The people of his island of
+Rokovoko, it seems, at their wedding feasts express the fragrant water
+of young cocoanuts into a large stained calabash like a punchbowl; and
+this punchbowl always forms the great central ornament on the braided
+mat where the feast is held. Now a certain grand merchant ship once
+touched at Rokovoko, and its commander - from all accounts, a very
+stately punctilious gentleman, at least for a sea captain - this
+commander was invited to the wedding feast of Queequeg's sister, a
+pretty young princess just turned of ten. Well; when all the wedding
+guests were assembled at the bride's bamboo cottage, this Captain
+marches in, and being assigned the post of honor, placed himself over
+against the punchbowl, and between the High Priest and his majesty the
+King, Queequeg's father. Grace being said, - for those people have
+their grace as well as we - though Queequeg told me that unlike us,
+who at such times look downwards to our platters, they, on the
+contrary, copying the ducks, glance upwards to the great Giver of all
+feasts - Grace, I say, being said, the High Priest opens the banquet
+by the immemorial ceremony of the island; that is, dipping his
+consecrated and consecrating fingers into the bowl before the blessed
+beverage circulates. Seeing himself placed next the Priest, and noting
+the ceremony, and thinking himself - being Captain of a ship - as
+having plain precedence over a mere island King, especially in the
+King's own house - the Captain coolly proceeds to wash his hands in
+the punch bowl; - taking it i suppose for a huge finger-glass. "Now,"
+said Queequeg, "what you tink now, - Didn't our people laugh?" 
+
+At last, passage paid, and luggage safe, we stood on board the
+schooner. Hoisting sail, it glided down the Acushnet river. On 
+page 59
+
+one side, New Bedford rose in terraces of streets, their ice- covered
+trees all glittering in the clear, cold air. Huge hills and mountains
+of casks on casks were piled upon her wharves, and side by side the
+world-wandering whale ships lay silent and safely moored at last;
+while from others came a sound of carpenters and coopers, with blended
+noises of fires and forges to melt the pitch, all betokening that new
+cruises were on the start; that one most perilous and long voyage
+ended, only begins a second; and a second ended, only begins a third,
+and so on, for ever and for aye. Such is the endlessness, yea, the
+intolerableness of all earthly effort. 
+
+Gaining the more open water, the bracing breeze waxed fresh; the
+little Moss tossed the quick foam from her bows, as a young colt his
+snortings. How I snuffed that Tartar air! - how I spurned that
+turnpike earth! - that common highway all over dented with the marks
+of slavish heels and hoofs; and turned me to admire the magnanimity of
+the sea which will permit no records. 
+
+At the same foam-fountain, Queequeg seemed to drink and reel with
+me. His dusky nostrils swelled apart; he showed his filed and pointed
+teeth. On, on we flew, and our offing gained, the Moss did homage to
+the blast; ducked and dived her brows as a slave before the
+Sultan. Sideways leaning, we sideways darted; every ropeyarn tingling
+like a wire; the two tall masts buckling like Indian canes in land
+tornadoes. So full of this reeling scene were we, as we stood by the
+plunging bowsprit, that for some time we did not notice the jeering
+glances of the passengers, a lubber-like assembly, who marvelled that
+two fellow beings should be so companionable; as though a white man
+were anything more dignified than a whitewashed negro. But there were
+some boobies and bumpkins there, who, by their intense greenness, must
+have come from the heart and centre of all verdure. Queequeg caught
+one of these young saplings mimicking him behind his back. I thought
+the bumpkin's hour of doom was come. Dropping his harpoon, the brawny
+savage caught him in his arms, and by an almost miraculous dexterity
+and strength, sent him high up bodily into the air; then slightly 
+page 60
+
+tapping his stern in mid-somerset, the fellow landed with bursting
+lungs upon his feet, while Queequeg, turning his back upon him,
+lighted his tomahawk pipe and passed it to me for a puff. 
+
+"Capting! Capting!" yelled the bumpkin, running towards that officer;
+"Capting, Capting, here's the devil." 
+
+"Hallo, you sir," cried the Captain, a gaunt rib of the sea, stalking
+up to Queequeg, "what in thunder do you mean by that? Don't you know
+you might have killed that chap?" 
+
+"What him say?" said Queequeg, as he mildly turned to me. 
+
+"He say," said I, "that you came near kill-e that man there," pointing
+to the still shivering greenhorn. 
+
+"Kill-e," cried Queequeg, twisting his tattooed face into an unearthly
+expression of disdain, "ah! him bevy small-e fish-e; Queequeg no
+kill-e so small-e fish-e; Queequeg kill-e big whale!" 
+
+"Look you," roared the Captain, "I'll kill-e you, you cannibal, if you
+try any more of your tricks aboard here; so mind your eye." 
+
+But it so happened just then, that it was high time for the Captain to
+mind his own eye. The prodigious strain upon the main-sail had parted
+the weather-sheet, and the tremendous boom was now flying from side to
+side, completely sweeping the entire after part of the deck. The poor
+fellow whom Queequeg had handled so roughly, was swept overboard; all
+hands were in a panic; and to attempt snatching at the boom to stay
+it, seemed madness. It flew from right to left, and back again, almost
+in one ticking of a watch, and every instant seemed on the point of
+snapping into splinters. Nothing was done, and nothing seemed capable
+of being done; those on deck rushed towards the bows, and stood eyeing
+the boom as if it were the lower jaw of an exasperated whale. In the
+midst of this consternation, Queequeg dropped deftly to his knees, and
+crawling under the path of the boom, whipped hold of a rope, secured
+one end to the bulwarks, and then flinging the other like a lasso,
+caught it round the boom as it swept over his head, and at the next
+jerk, the spar was that way trapped, and all was safe. The schooner
+was run into the wind, and while the hands were clearing away the
+stern boat, Queequeg, stripped to the waist, darted from the side with
+a long living arc of a leap. For 3 
+page 61
+
+minutes or more he was seen swimming like a dog, throwing his long
+arms straight out before him, and by turns revealing his brawny
+shoulders through the freezing foam. I looked at the grand and
+glorious fellow, but saw no one to be saved. The greenhorn had gone
+down. Shooting himself perpendicularly from the water, Queequeg now
+took an instant's glance around him, and seeming to see just how
+matters were, dived down and disappeared. A few minutes more, and he
+rose again, one arm still striking out, and with the other dragging a
+lifeless form. The boat soon picked them up. The poor bumpkin was
+restored. All hands voted Queequeg a noble trump; the captain begged
+his pardon. From that hour I clove to Queequeg like a barnacle; yea,
+till poor Queequeg took his last long dive. 
+
+Was there ever such unconsciousness? He did not seem to think that he
+at all deserved a medal from the Humane and Magnanimous Societies. He
+only asked for water - fresh water - something to wipe the brine off;
+that done, he put on dry clothes, lighted his pipe, and leaning
+against the bulwarks, and mildly eyeing those around him, seemed to be
+saying to himself - "It's a mutual, joint-stock world, in all
+meridians. We cannibals must help these Christians."
+
+
+--------------------------------------------------------------------------------
+File: problem1.sed 
+
+--------------------------------------------------------------------------------
+s/.\(.\)\{1\}$/\1/
+
+
+--------------------------------------------------------------------------------
+File: problem1.sedoutput 
+
+--------------------------------------------------------------------------------
+Moby-Dick[1] is a novel by Herman Melville. Written in 1851, the stoy
+recounts the adventures of its central character, Ishmael and hs
+voyage on the whaling ship Pequod, commanded by Captan
+Ahab. Believing he has signed on to an average ship, Ishmael son
+learns that Ahab intends to use the Pequod and her crew, not to hut
+whales for market trade but rather to hunt one specific whale; Moy
+Dick, a great white whale known throughout the maritime world for hs
+legendary size and ferocity. In a previous encounter the whae
+destroyed Ahab's ship and in the process, caused the captain to loe
+his leg. Ahab now intends to extract revenge, not only for himself bt
+for everyone Moby Dick has injured by hunting him to the death 
+
+In telling an apparently simple story Melville employs stylisd
+language, symbolism and metaphor to explore an number of complx
+themes which he belives are universal. Through the main characters
+journey the concepts of class and social status, good and evil ad
+finally, the existence of God are all examined as Ishmael attempts o
+determine what his personal beliefs are and who he is as n
+individual. The narrator's reflections, along with his descriptions f
+a salior's life aboard a whaling ship are woven into the narratie
+along with Shakespearean literary devices such as stage direction,
+extended soliloquies and asides 
+
+Often considered the epitome of American Romanticism, Moby Dick ws
+first published by Richard Bentley in London on October 18, 1851 in n
+expurgated three-volume edition entitled The Whale, and later as oe
+massive volume, by New York City publisher Harper and Brothers s
+Moby-Dick; or, The Whale on November 14, 1851. The first line f
+Chapter One—"Call me Ishmael."—is one of the most famous n
+literature. Although the book initially received negative review,
+Moby-Dick is now considered one of the greatest novels in the Englih
+language and has secured Melville's place among America's greatet
+writers 
+page 7
+
+Next morning, Monday, after disposing of the embalmed head toa
+barber, for a block, I settled my own and comrade's bill; usin,
+however, my comrade's money. The grinning landlord, as well as te
+boarders, seemed amazingly tickled at the sudden friendship which hd
+sprung up between me and Queequeg - especially as Peter Coffin's cok
+and bull stories about him had previously so much alarmed e
+concerning the very person whom I now companied with 
+
+We borrowed a wheelbarrow, and embarking our things, including my on
+poor carpet-bag, and Queequeg's canvas sack and hammock, away we wet
+down to "the Moss," the little Nantucket packet schooner moored at te
+wharf. As we were going along the people stared; not at Queequeg o
+much - for they were used to seeing cannibals like him in ther
+streets, - but at seeing him and me upon such confidential terms. Bt
+we heeded them not, going along wheeling the barrow by turns, ad
+Queequeg now and then stopping to adjust the sheath on his harpon
+barbs. I asked him why he carried such a troublesome thing with hm
+ashore, and whether all whaling ships did not find their on
+harpoons. To this, in substance, he replied, that though what I hintd
+was true enough, yet he had a particular affection for his on
+harpoon, because it was of assured stuff, well tried in many a mortl
+combat, and deeply intimate with the hearts of whales. In short, lie
+many inland reapers and mowers, who go into the farmers' meadows armd
+with their own scythes - though in no wise obliged to furnished them-
+even so, Queequeg, for his own private reasons, preferred his on
+harpoon 
+
+Shifting the barrow from my hand to his, he told me a funny stoy
+about the first wheelbarrow he had ever seen. It was in Sg
+Harbor. The owners of his ship, it seems, had lent him one 
+page 8
+
+in which to carry his heavy chest to his boarding house. Not to sem
+ignorant about the thing - though in truth he was entirely s,
+concerning the precise way in which to manage the barrow - Queequg
+puts his chest upon it; lashes it fast; and then shoulders the barrw
+and marches up the wharf. "Why," said I, "Queequeg, you might hae
+known better than that, one would think. Didn't the people laugh? 
+
+Upon this, he told me another story. The people of his island f
+Rokovoko, it seems, at their wedding feasts express the fragrant watr
+of young cocoanuts into a large stained calabash like a punchbowl; ad
+this punchbowl always forms the great central ornament on the braidd
+mat where the feast is held. Now a certain grand merchant ship one
+touched at Rokovoko, and its commander - from all accounts, a vey
+stately punctilious gentleman, at least for a sea captain - ths
+commander was invited to the wedding feast of Queequeg's sister,a
+pretty young princess just turned of ten. Well; when all the weddig
+guests were assembled at the bride's bamboo cottage, this Captan
+marches in, and being assigned the post of honor, placed himself ovr
+against the punchbowl, and between the High Priest and his majesty te
+King, Queequeg's father. Grace being said, - for those people hae
+their grace as well as we - though Queequeg told me that unlike u,
+who at such times look downwards to our platters, they, on te
+contrary, copying the ducks, glance upwards to the great Giver of al
+feasts - Grace, I say, being said, the High Priest opens the banqut
+by the immemorial ceremony of the island; that is, dipping hs
+consecrated and consecrating fingers into the bowl before the blessd
+beverage circulates. Seeing himself placed next the Priest, and notig
+the ceremony, and thinking himself - being Captain of a ship - s
+having plain precedence over a mere island King, especially in te
+King's own house - the Captain coolly proceeds to wash his hands n
+the punch bowl; - taking it i suppose for a huge finger-glass. "Now"
+said Queequeg, "what you tink now, - Didn't our people laugh? 
+
+At last, passage paid, and luggage safe, we stood on board te
+schooner. Hoisting sail, it glided down the Acushnet river. O 
+page 9
+
+one side, New Bedford rose in terraces of streets, their ice- coverd
+trees all glittering in the clear, cold air. Huge hills and mountais
+of casks on casks were piled upon her wharves, and side by side te
+world-wandering whale ships lay silent and safely moored at las;
+while from others came a sound of carpenters and coopers, with blendd
+noises of fires and forges to melt the pitch, all betokening that nw
+cruises were on the start; that one most perilous and long voyae
+ended, only begins a second; and a second ended, only begins a thir,
+and so on, for ever and for aye. Such is the endlessness, yea, te
+intolerableness of all earthly effort 
+
+Gaining the more open water, the bracing breeze waxed fresh; te
+little Moss tossed the quick foam from her bows, as a young colt hs
+snortings. How I snuffed that Tartar air! - how I spurned tht
+turnpike earth! - that common highway all over dented with the mars
+of slavish heels and hoofs; and turned me to admire the magnanimity f
+the sea which will permit no records 
+
+At the same foam-fountain, Queequeg seemed to drink and reel wih
+me. His dusky nostrils swelled apart; he showed his filed and pointd
+teeth. On, on we flew, and our offing gained, the Moss did homage o
+the blast; ducked and dived her brows as a slave before te
+Sultan. Sideways leaning, we sideways darted; every ropeyarn tinglig
+like a wire; the two tall masts buckling like Indian canes in lad
+tornadoes. So full of this reeling scene were we, as we stood by te
+plunging bowsprit, that for some time we did not notice the jeerig
+glances of the passengers, a lubber-like assembly, who marvelled tht
+two fellow beings should be so companionable; as though a white mn
+were anything more dignified than a whitewashed negro. But there wee
+some boobies and bumpkins there, who, by their intense greenness, mut
+have come from the heart and centre of all verdure. Queequeg caugt
+one of these young saplings mimicking him behind his back. I thougt
+the bumpkin's hour of doom was come. Dropping his harpoon, the brawy
+savage caught him in his arms, and by an almost miraculous dexteriy
+and strength, sent him high up bodily into the air; then slightl 
+page 0
+
+tapping his stern in mid-somerset, the fellow landed with burstig
+lungs upon his feet, while Queequeg, turning his back upon hi,
+lighted his tomahawk pipe and passed it to me for a puff 
+
+"Capting! Capting!" yelled the bumpkin, running towards that office;
+"Capting, Capting, here's the devil. 
+
+"Hallo, you sir," cried the Captain, a gaunt rib of the sea, stalkig
+up to Queequeg, "what in thunder do you mean by that? Don't you knw
+you might have killed that chap? 
+
+"What him say?" said Queequeg, as he mildly turned to me 
+
+"He say," said I, "that you came near kill-e that man there," pointig
+to the still shivering greenhorn 
+
+"Kill-e," cried Queequeg, twisting his tattooed face into an unearthy
+expression of disdain, "ah! him bevy small-e fish-e; Queequeg o
+kill-e so small-e fish-e; Queequeg kill-e big whale! 
+
+"Look you," roared the Captain, "I'll kill-e you, you cannibal, if yu
+try any more of your tricks aboard here; so mind your eye. 
+
+But it so happened just then, that it was high time for the Captain o
+mind his own eye. The prodigious strain upon the main-sail had partd
+the weather-sheet, and the tremendous boom was now flying from side o
+side, completely sweeping the entire after part of the deck. The por
+fellow whom Queequeg had handled so roughly, was swept overboard; al
+hands were in a panic; and to attempt snatching at the boom to sty
+it, seemed madness. It flew from right to left, and back again, almot
+in one ticking of a watch, and every instant seemed on the point f
+snapping into splinters. Nothing was done, and nothing seemed capabe
+of being done; those on deck rushed towards the bows, and stood eyeig
+the boom as if it were the lower jaw of an exasperated whale. In te
+midst of this consternation, Queequeg dropped deftly to his knees, ad
+crawling under the path of the boom, whipped hold of a rope, securd
+one end to the bulwarks, and then flinging the other like a lass,
+caught it round the boom as it swept over his head, and at the net
+jerk, the spar was that way trapped, and all was safe. The schoonr
+was run into the wind, and while the hands were clearing away te
+stern boat, Queequeg, stripped to the waist, darted from the side wih
+a long living arc of a leap. For  
+page 1
+
+minutes or more he was seen swimming like a dog, throwing his log
+arms straight out before him, and by turns revealing his brawy
+shoulders through the freezing foam. I looked at the grand ad
+glorious fellow, but saw no one to be saved. The greenhorn had goe
+down. Shooting himself perpendicularly from the water, Queequeg nw
+took an instant's glance around him, and seeming to see just hw
+matters were, dived down and disappeared. A few minutes more, and e
+rose again, one arm still striking out, and with the other dragginga
+lifeless form. The boat soon picked them up. The poor bumpkin ws
+restored. All hands voted Queequeg a noble trump; the captain beggd
+his pardon. From that hour I clove to Queequeg like a barnacle; ye,
+till poor Queequeg took his last long dive 
+
+Was there ever such unconsciousness? He did not seem to think that e
+at all deserved a medal from the Humane and Magnanimous Societies. e
+only asked for water - fresh water - something to wipe the brine of;
+that done, he put on dry clothes, lighted his pipe, and leanig
+against the bulwarks, and mildly eyeing those around him, seemed to e
+saying to himself - "It's a mutual, joint-stock world, in al
+meridians. We cannibals must help these Christians"
+
+
+--------------------------------------------------------------------------------
+File: problem2.sed 
+
+--------------------------------------------------------------------------------
+s/[A-Z]/(&)/g
+
+
+--------------------------------------------------------------------------------
+File: problem2.sedoutput 
+
+--------------------------------------------------------------------------------
+(M)oby-(D)ick[1] is a novel by (H)erman (M)elville. (W)ritten in 1851, the story
+recounts the adventures of its central character, (I)shmael and his
+voyage on the whaling ship (P)equod, commanded by (C)aptain
+(A)hab. (B)elieving he has signed on to an average ship, (I)shmael soon
+learns that (A)hab intends to use the (P)equod and her crew, not to hunt
+whales for market trade but rather to hunt one specific whale; (M)oby
+(D)ick, a great white whale known throughout the maritime world for his
+legendary size and ferocity. (I)n a previous encounter the whale
+destroyed (A)hab's ship and in the process, caused the captain to lose
+his leg. (A)hab now intends to extract revenge, not only for himself but
+for everyone (M)oby (D)ick has injured by hunting him to the death. 
+
+(I)n telling an apparently simple story (M)elville employs stylised
+language, symbolism and metaphor to explore an number of complex
+themes which he belives are universal. (T)hrough the main character's
+journey the concepts of class and social status, good and evil and
+finally, the existence of (G)od are all examined as (I)shmael attempts to
+determine what his personal beliefs are and who he is as an
+individual. (T)he narrator's reflections, along with his descriptions of
+a salior's life aboard a whaling ship are woven into the narrative
+along with (S)hakespearean literary devices such as stage directions,
+extended soliloquies and asides' 
+
+(O)ften considered the epitome of (A)merican (R)omanticism, (M)oby (D)ick was
+first published by (R)ichard (B)entley in (L)ondon on (O)ctober 18, 1851 in an
+expurgated three-volume edition entitled (T)he (W)hale, and later as one
+massive volume, by (N)ew (Y)ork (C)ity publisher (H)arper and (B)rothers as
+(M)oby-(D)ick; or, (T)he (W)hale on (N)ovember 14, 1851. (T)he first line of
+(C)hapter (O)ne—"(C)all me (I)shmael."—is one of the most famous in
+literature. (A)lthough the book initially received negative reviews,
+(M)oby-(D)ick is now considered one of the greatest novels in the (E)nglish
+language and has secured (M)elville's place among (A)merica's greatest
+writers. 
+page 57
+
+(N)ext morning, (M)onday, after disposing of the embalmed head to a
+barber, for a block, (I) settled my own and comrade's bill; using,
+however, my comrade's money. (T)he grinning landlord, as well as the
+boarders, seemed amazingly tickled at the sudden friendship which had
+sprung up between me and (Q)ueequeg - especially as (P)eter (C)offin's cock
+and bull stories about him had previously so much alarmed me
+concerning the very person whom (I) now companied with. 
+
+(W)e borrowed a wheelbarrow, and embarking our things, including my own
+poor carpet-bag, and (Q)ueequeg's canvas sack and hammock, away we went
+down to "the (M)oss," the little (N)antucket packet schooner moored at the
+wharf. (A)s we were going along the people stared; not at (Q)ueequeg so
+much - for they were used to seeing cannibals like him in their
+streets, - but at seeing him and me upon such confidential terms. (B)ut
+we heeded them not, going along wheeling the barrow by turns, and
+(Q)ueequeg now and then stopping to adjust the sheath on his harpoon
+barbs. (I) asked him why he carried such a troublesome thing with him
+ashore, and whether all whaling ships did not find their own
+harpoons. (T)o this, in substance, he replied, that though what (I) hinted
+was true enough, yet he had a particular affection for his own
+harpoon, because it was of assured stuff, well tried in many a mortal
+combat, and deeply intimate with the hearts of whales. (I)n short, like
+many inland reapers and mowers, who go into the farmers' meadows armed
+with their own scythes - though in no wise obliged to furnished them -
+even so, (Q)ueequeg, for his own private reasons, preferred his own
+harpoon. 
+
+(S)hifting the barrow from my hand to his, he told me a funny story
+about the first wheelbarrow he had ever seen. (I)t was in (S)ag
+(H)arbor. (T)he owners of his ship, it seems, had lent him one, 
+page 58
+
+in which to carry his heavy chest to his boarding house. (N)ot to seem
+ignorant about the thing - though in truth he was entirely so,
+concerning the precise way in which to manage the barrow - (Q)ueequeg
+puts his chest upon it; lashes it fast; and then shoulders the barrow
+and marches up the wharf. "(W)hy," said (I), "(Q)ueequeg, you might have
+known better than that, one would think. (D)idn't the people laugh?" 
+
+(U)pon this, he told me another story. (T)he people of his island of
+(R)okovoko, it seems, at their wedding feasts express the fragrant water
+of young cocoanuts into a large stained calabash like a punchbowl; and
+this punchbowl always forms the great central ornament on the braided
+mat where the feast is held. (N)ow a certain grand merchant ship once
+touched at (R)okovoko, and its commander - from all accounts, a very
+stately punctilious gentleman, at least for a sea captain - this
+commander was invited to the wedding feast of (Q)ueequeg's sister, a
+pretty young princess just turned of ten. (W)ell; when all the wedding
+guests were assembled at the bride's bamboo cottage, this (C)aptain
+marches in, and being assigned the post of honor, placed himself over
+against the punchbowl, and between the (H)igh (P)riest and his majesty the
+(K)ing, (Q)ueequeg's father. (G)race being said, - for those people have
+their grace as well as we - though (Q)ueequeg told me that unlike us,
+who at such times look downwards to our platters, they, on the
+contrary, copying the ducks, glance upwards to the great (G)iver of all
+feasts - (G)race, (I) say, being said, the (H)igh (P)riest opens the banquet
+by the immemorial ceremony of the island; that is, dipping his
+consecrated and consecrating fingers into the bowl before the blessed
+beverage circulates. (S)eeing himself placed next the (P)riest, and noting
+the ceremony, and thinking himself - being (C)aptain of a ship - as
+having plain precedence over a mere island (K)ing, especially in the
+(K)ing's own house - the (C)aptain coolly proceeds to wash his hands in
+the punch bowl; - taking it i suppose for a huge finger-glass. "(N)ow,"
+said (Q)ueequeg, "what you tink now, - (D)idn't our people laugh?" 
+
+(A)t last, passage paid, and luggage safe, we stood on board the
+schooner. (H)oisting sail, it glided down the (A)cushnet river. (O)n 
+page 59
+
+one side, (N)ew (B)edford rose in terraces of streets, their ice- covered
+trees all glittering in the clear, cold air. (H)uge hills and mountains
+of casks on casks were piled upon her wharves, and side by side the
+world-wandering whale ships lay silent and safely moored at last;
+while from others came a sound of carpenters and coopers, with blended
+noises of fires and forges to melt the pitch, all betokening that new
+cruises were on the start; that one most perilous and long voyage
+ended, only begins a second; and a second ended, only begins a third,
+and so on, for ever and for aye. (S)uch is the endlessness, yea, the
+intolerableness of all earthly effort. 
+
+(G)aining the more open water, the bracing breeze waxed fresh; the
+little (M)oss tossed the quick foam from her bows, as a young colt his
+snortings. (H)ow (I) snuffed that (T)artar air! - how (I) spurned that
+turnpike earth! - that common highway all over dented with the marks
+of slavish heels and hoofs; and turned me to admire the magnanimity of
+the sea which will permit no records. 
+
+(A)t the same foam-fountain, (Q)ueequeg seemed to drink and reel with
+me. (H)is dusky nostrils swelled apart; he showed his filed and pointed
+teeth. (O)n, on we flew, and our offing gained, the (M)oss did homage to
+the blast; ducked and dived her brows as a slave before the
+(S)ultan. (S)ideways leaning, we sideways darted; every ropeyarn tingling
+like a wire; the two tall masts buckling like (I)ndian canes in land
+tornadoes. (S)o full of this reeling scene were we, as we stood by the
+plunging bowsprit, that for some time we did not notice the jeering
+glances of the passengers, a lubber-like assembly, who marvelled that
+two fellow beings should be so companionable; as though a white man
+were anything more dignified than a whitewashed negro. (B)ut there were
+some boobies and bumpkins there, who, by their intense greenness, must
+have come from the heart and centre of all verdure. (Q)ueequeg caught
+one of these young saplings mimicking him behind his back. (I) thought
+the bumpkin's hour of doom was come. (D)ropping his harpoon, the brawny
+savage caught him in his arms, and by an almost miraculous dexterity
+and strength, sent him high up bodily into the air; then slightly 
+page 60
+
+tapping his stern in mid-somerset, the fellow landed with bursting
+lungs upon his feet, while (Q)ueequeg, turning his back upon him,
+lighted his tomahawk pipe and passed it to me for a puff. 
+
+"(C)apting! (C)apting!" yelled the bumpkin, running towards that officer;
+"(C)apting, (C)apting, here's the devil." 
+
+"(H)allo, you sir," cried the (C)aptain, a gaunt rib of the sea, stalking
+up to (Q)ueequeg, "what in thunder do you mean by that? (D)on't you know
+you might have killed that chap?" 
+
+"(W)hat him say?" said (Q)ueequeg, as he mildly turned to me. 
+
+"(H)e say," said (I), "that you came near kill-e that man there," pointing
+to the still shivering greenhorn. 
+
+"(K)ill-e," cried (Q)ueequeg, twisting his tattooed face into an unearthly
+expression of disdain, "ah! him bevy small-e fish-e; (Q)ueequeg no
+kill-e so small-e fish-e; (Q)ueequeg kill-e big whale!" 
+
+"(L)ook you," roared the (C)aptain, "(I)'ll kill-e you, you cannibal, if you
+try any more of your tricks aboard here; so mind your eye." 
+
+(B)ut it so happened just then, that it was high time for the (C)aptain to
+mind his own eye. (T)he prodigious strain upon the main-sail had parted
+the weather-sheet, and the tremendous boom was now flying from side to
+side, completely sweeping the entire after part of the deck. (T)he poor
+fellow whom (Q)ueequeg had handled so roughly, was swept overboard; all
+hands were in a panic; and to attempt snatching at the boom to stay
+it, seemed madness. (I)t flew from right to left, and back again, almost
+in one ticking of a watch, and every instant seemed on the point of
+snapping into splinters. (N)othing was done, and nothing seemed capable
+of being done; those on deck rushed towards the bows, and stood eyeing
+the boom as if it were the lower jaw of an exasperated whale. (I)n the
+midst of this consternation, (Q)ueequeg dropped deftly to his knees, and
+crawling under the path of the boom, whipped hold of a rope, secured
+one end to the bulwarks, and then flinging the other like a lasso,
+caught it round the boom as it swept over his head, and at the next
+jerk, the spar was that way trapped, and all was safe. (T)he schooner
+was run into the wind, and while the hands were clearing away the
+stern boat, (Q)ueequeg, stripped to the waist, darted from the side with
+a long living arc of a leap. (F)or 3 
+page 61
+
+minutes or more he was seen swimming like a dog, throwing his long
+arms straight out before him, and by turns revealing his brawny
+shoulders through the freezing foam. (I) looked at the grand and
+glorious fellow, but saw no one to be saved. (T)he greenhorn had gone
+down. (S)hooting himself perpendicularly from the water, (Q)ueequeg now
+took an instant's glance around him, and seeming to see just how
+matters were, dived down and disappeared. (A) few minutes more, and he
+rose again, one arm still striking out, and with the other dragging a
+lifeless form. (T)he boat soon picked them up. (T)he poor bumpkin was
+restored. (A)ll hands voted (Q)ueequeg a noble trump; the captain begged
+his pardon. (F)rom that hour (I) clove to (Q)ueequeg like a barnacle; yea,
+till poor (Q)ueequeg took his last long dive. 
+
+(W)as there ever such unconsciousness? (H)e did not seem to think that he
+at all deserved a medal from the (H)umane and (M)agnanimous (S)ocieties. (H)e
+only asked for water - fresh water - something to wipe the brine off;
+that done, he put on dry clothes, lighted his pipe, and leaning
+against the bulwarks, and mildly eyeing those around him, seemed to be
+saying to himself - "(I)t's a mutual, joint-stock world, in all
+meridians. (W)e cannibals must help these (C)hristians."
+
+
+--------------------------------------------------------------------------------
+File: problem3.sed 
+
+--------------------------------------------------------------------------------
+/0/w problem3.sedoutput.zero.dat
+/1/w problem3.sedoutput.one.dat
+/2/w problem3.sedoutput.two.dat
+/3/w problem3.sedoutput.three.dat
+/4/w problem3.sedoutput.four.dat
+/5/w problem3.sedoutput.five.dat
+/6/w problem3.sedoutput.six.dat
+/7/w problem3.sedoutput.seven.dat
+/8/w problem3.sedoutput.eight.dat
+/9/w problem3.sedoutput.nine.dat
+
+
+--------------------------------------------------------------------------------
+File: problem3.sedoutput.eight.dat 
+
+--------------------------------------------------------------------------------
+Moby-Dick[1] is a novel by Herman Melville. Written in 1851, the story
+first published by Richard Bentley in London on October 18, 1851 in an
+Moby-Dick; or, The Whale on November 14, 1851. The first line of
+page 58
+
+
+--------------------------------------------------------------------------------
+File: problem3.sedoutput.five.dat 
+
+--------------------------------------------------------------------------------
+Moby-Dick[1] is a novel by Herman Melville. Written in 1851, the story
+first published by Richard Bentley in London on October 18, 1851 in an
+Moby-Dick; or, The Whale on November 14, 1851. The first line of
+page 57
+page 58
+page 59
+
+
+--------------------------------------------------------------------------------
+File: problem3.sedoutput.four.dat 
+
+--------------------------------------------------------------------------------
+Moby-Dick; or, The Whale on November 14, 1851. The first line of
+
+
+--------------------------------------------------------------------------------
+File: problem3.sedoutput.nine.dat 
+
+--------------------------------------------------------------------------------
+page 59
+
+
+--------------------------------------------------------------------------------
+File: problem3.sedoutput.one.dat 
+
+--------------------------------------------------------------------------------
+Moby-Dick[1] is a novel by Herman Melville. Written in 1851, the story
+first published by Richard Bentley in London on October 18, 1851 in an
+Moby-Dick; or, The Whale on November 14, 1851. The first line of
+page 61
+
+
+--------------------------------------------------------------------------------
+File: problem3.sedoutput.seven.dat 
+
+--------------------------------------------------------------------------------
+page 57
+
+
+--------------------------------------------------------------------------------
+File: problem3.sedoutput.six.dat 
+
+--------------------------------------------------------------------------------
+page 60
+page 61
+
+
+--------------------------------------------------------------------------------
+File: problem3.sedoutput.three.dat 
+
+--------------------------------------------------------------------------------
+a long living arc of a leap. For 3 
+
+
+--------------------------------------------------------------------------------
+File: problem3.sedoutput.two.dat 
+
+--------------------------------------------------------------------------------
+
+
+
+--------------------------------------------------------------------------------
+File: problem3.sedoutput.zero.dat 
+
+--------------------------------------------------------------------------------
+page 60
+
+
+--------------------------------------------------------------------------------
+File: problem6.sed 
+
+--------------------------------------------------------------------------------
+s.//.\n//.
+s./\*.\n//.
+/\/\//d
+/\/\*/d
+
+
+--------------------------------------------------------------------------------
+File: problem6.sedoutput 
+
+--------------------------------------------------------------------------------
+
+
+sfr P0    = 0x80;
+sfr P1    = 0x90;
+sfr P2    = 0xA0;
+sfr P3    = 0xB0;
+sfr PSW   = 0xD0;
+sfr ACC   = 0xE0;
+sfr B     = 0xF0;
+sfr SP    = 0x81;
+sfr DPL   = 0x82;
+sfr DPH   = 0x83;
+sfr PCON  = 0x87;
+sfr TCON  = 0x88;
+sfr TMOD  = 0x89;
+sfr TL0   = 0x8A;
+sfr TL1   = 0x8B;
+sfr TH0   = 0x8C;
+sfr TH1   = 0x8D;
+sfr IE    = 0xA8;
+sfr IP    = 0xB8;
+sfr SCON  = 0x98;
+sfr SBUF  = 0x99;
+
+sfr T2CON  = 0xC8;
+sfr RCAP2L = 0xCA;
+sfr RCAP2H = 0xCB;
+sfr TL2    = 0xCC;
+sfr TH2    = 0xCD;
+
+
+sbit CY    = PSW^7;
+sbit AC    = PSW^6;
+sbit F0    = PSW^5;
+sbit RS1   = PSW^4;
+sbit RS0   = PSW^3;
+sbit OV    = PSW^2;
+
+sbit TF1   = TCON^7;
+sbit TR1   = TCON^6;
+sbit TF0   = TCON^5;
+sbit TR0   = TCON^4;
+sbit IE1   = TCON^3;
+sbit IT1   = TCON^2;
+sbit IE0   = TCON^1;
+sbit IT0   = TCON^0;
+
+sbit EA    = IE^7;
+sbit ES    = IE^4;
+sbit ET1   = IE^3;
+sbit EX1   = IE^2;
+sbit ET0   = IE^1;
+sbit EX0   = IE^0;
+
+sbit PT2   = IP^5;
+sbit PS    = IP^4;
+sbit PT1   = IP^3;
+sbit PX1   = IP^2;
+sbit PT0   = IP^1;
+sbit PX0   = IP^0;
+
+sbit RD    = P3^7;
+sbit WR    = P3^6;
+sbit T1    = P3^5;
+sbit T0    = P3^4;
+sbit INT1  = P3^3;
+sbit INT0  = P3^2;
+sbit TXD   = P3^1;
+sbit RXD   = P3^0;
+
+sbit SM0   = SCON^7;
+sbit SM1   = SCON^6;
+sbit SM2   = SCON^5;
+sbit REN   = SCON^4;
+sbit TB8   = SCON^3;
+sbit RB8   = SCON^2;
+sbit TI    = SCON^1;
+
+
+sbit TF2    = T2CON^7;
+sbit EXF2   = T2CON^6;
+sbit RCLK   = T2CON^5;
+sbit TCLK   = T2CON^4;
+sbit EXEN2  = T2CON^3;
+sbit TR2    = T2CON^2;
+sbit C_T2   = T2CON^1;
+sbit CP_RL2 = T2CON^0;
+
+
+--------------------------------------------------------------------------------
+File: problem7.sed 
+
+--------------------------------------------------------------------------------
+2,$i\n
+
+--------------------------------------------------------------------------------
+File: problem7.sedoutput 
+
+--------------------------------------------------------------------------------
+Moby-Dick[1] is a novel by Herman Melville. Written in 1851, the story
+
+recounts the adventures of its central character, Ishmael and his
+
+voyage on the whaling ship Pequod, commanded by Captain
+
+Ahab. Believing he has signed on to an average ship, Ishmael soon
+
+learns that Ahab intends to use the Pequod and her crew, not to hunt
+
+whales for market trade but rather to hunt one specific whale; Moby
+
+Dick, a great white whale known throughout the maritime world for his
+
+legendary size and ferocity. In a previous encounter the whale
+
+destroyed Ahab's ship and in the process, caused the captain to lose
+
+his leg. Ahab now intends to extract revenge, not only for himself but
+
+for everyone Moby Dick has injured by hunting him to the death. 
+
+
+
+In telling an apparently simple story Melville employs stylised
+
+language, symbolism and metaphor to explore an number of complex
+
+themes which he belives are universal. Through the main character's
+
+journey the concepts of class and social status, good and evil and
+
+finally, the existence of God are all examined as Ishmael attempts to
+
+determine what his personal beliefs are and who he is as an
+
+individual. The narrator's reflections, along with his descriptions of
+
+a salior's life aboard a whaling ship are woven into the narrative
+
+along with Shakespearean literary devices such as stage directions,
+
+extended soliloquies and asides' 
+
+
+
+Often considered the epitome of American Romanticism, Moby Dick was
+
+first published by Richard Bentley in London on October 18, 1851 in an
+
+expurgated three-volume edition entitled The Whale, and later as one
+
+massive volume, by New York City publisher Harper and Brothers as
+
+Moby-Dick; or, The Whale on November 14, 1851. The first line of
+
+Chapter One—"Call me Ishmael."—is one of the most famous in
+
+literature. Although the book initially received negative reviews,
+
+Moby-Dick is now considered one of the greatest novels in the English
+
+language and has secured Melville's place among America's greatest
+
+writers. 
+
+page 57
+
+
+
+Next morning, Monday, after disposing of the embalmed head to a
+
+barber, for a block, I settled my own and comrade's bill; using,
+
+however, my comrade's money. The grinning landlord, as well as the
+
+boarders, seemed amazingly tickled at the sudden friendship which had
+
+sprung up between me and Queequeg - especially as Peter Coffin's cock
+
+and bull stories about him had previously so much alarmed me
+
+concerning the very person whom I now companied with. 
+
+
+
+We borrowed a wheelbarrow, and embarking our things, including my own
+
+poor carpet-bag, and Queequeg's canvas sack and hammock, away we went
+
+down to "the Moss," the little Nantucket packet schooner moored at the
+
+wharf. As we were going along the people stared; not at Queequeg so
+
+much - for they were used to seeing cannibals like him in their
+
+streets, - but at seeing him and me upon such confidential terms. But
+
+we heeded them not, going along wheeling the barrow by turns, and
+
+Queequeg now and then stopping to adjust the sheath on his harpoon
+
+barbs. I asked him why he carried such a troublesome thing with him
+
+ashore, and whether all whaling ships did not find their own
+
+harpoons. To this, in substance, he replied, that though what I hinted
+
+was true enough, yet he had a particular affection for his own
+
+harpoon, because it was of assured stuff, well tried in many a mortal
+
+combat, and deeply intimate with the hearts of whales. In short, like
+
+many inland reapers and mowers, who go into the farmers' meadows armed
+
+with their own scythes - though in no wise obliged to furnished them -
+
+even so, Queequeg, for his own private reasons, preferred his own
+
+harpoon. 
+
+
+
+Shifting the barrow from my hand to his, he told me a funny story
+
+about the first wheelbarrow he had ever seen. It was in Sag
+
+Harbor. The owners of his ship, it seems, had lent him one, 
+
+page 58
+
+
+
+in which to carry his heavy chest to his boarding house. Not to seem
+
+ignorant about the thing - though in truth he was entirely so,
+
+concerning the precise way in which to manage the barrow - Queequeg
+
+puts his chest upon it; lashes it fast; and then shoulders the barrow
+
+and marches up the wharf. "Why," said I, "Queequeg, you might have
+
+known better than that, one would think. Didn't the people laugh?" 
+
+
+
+Upon this, he told me another story. The people of his island of
+
+Rokovoko, it seems, at their wedding feasts express the fragrant water
+
+of young cocoanuts into a large stained calabash like a punchbowl; and
+
+this punchbowl always forms the great central ornament on the braided
+
+mat where the feast is held. Now a certain grand merchant ship once
+
+touched at Rokovoko, and its commander - from all accounts, a very
+
+stately punctilious gentleman, at least for a sea captain - this
+
+commander was invited to the wedding feast of Queequeg's sister, a
+
+pretty young princess just turned of ten. Well; when all the wedding
+
+guests were assembled at the bride's bamboo cottage, this Captain
+
+marches in, and being assigned the post of honor, placed himself over
+
+against the punchbowl, and between the High Priest and his majesty the
+
+King, Queequeg's father. Grace being said, - for those people have
+
+their grace as well as we - though Queequeg told me that unlike us,
+
+who at such times look downwards to our platters, they, on the
+
+contrary, copying the ducks, glance upwards to the great Giver of all
+
+feasts - Grace, I say, being said, the High Priest opens the banquet
+
+by the immemorial ceremony of the island; that is, dipping his
+
+consecrated and consecrating fingers into the bowl before the blessed
+
+beverage circulates. Seeing himself placed next the Priest, and noting
+
+the ceremony, and thinking himself - being Captain of a ship - as
+
+having plain precedence over a mere island King, especially in the
+
+King's own house - the Captain coolly proceeds to wash his hands in
+
+the punch bowl; - taking it i suppose for a huge finger-glass. "Now,"
+
+said Queequeg, "what you tink now, - Didn't our people laugh?" 
+
+
+
+At last, passage paid, and luggage safe, we stood on board the
+
+schooner. Hoisting sail, it glided down the Acushnet river. On 
+
+page 59
+
+
+
+one side, New Bedford rose in terraces of streets, their ice- covered
+
+trees all glittering in the clear, cold air. Huge hills and mountains
+
+of casks on casks were piled upon her wharves, and side by side the
+
+world-wandering whale ships lay silent and safely moored at last;
+
+while from others came a sound of carpenters and coopers, with blended
+
+noises of fires and forges to melt the pitch, all betokening that new
+
+cruises were on the start; that one most perilous and long voyage
+
+ended, only begins a second; and a second ended, only begins a third,
+
+and so on, for ever and for aye. Such is the endlessness, yea, the
+
+intolerableness of all earthly effort. 
+
+
+
+Gaining the more open water, the bracing breeze waxed fresh; the
+
+little Moss tossed the quick foam from her bows, as a young colt his
+
+snortings. How I snuffed that Tartar air! - how I spurned that
+
+turnpike earth! - that common highway all over dented with the marks
+
+of slavish heels and hoofs; and turned me to admire the magnanimity of
+
+the sea which will permit no records. 
+
+
+
+At the same foam-fountain, Queequeg seemed to drink and reel with
+
+me. His dusky nostrils swelled apart; he showed his filed and pointed
+
+teeth. On, on we flew, and our offing gained, the Moss did homage to
+
+the blast; ducked and dived her brows as a slave before the
+
+Sultan. Sideways leaning, we sideways darted; every ropeyarn tingling
+
+like a wire; the two tall masts buckling like Indian canes in land
+
+tornadoes. So full of this reeling scene were we, as we stood by the
+
+plunging bowsprit, that for some time we did not notice the jeering
+
+glances of the passengers, a lubber-like assembly, who marvelled that
+
+two fellow beings should be so companionable; as though a white man
+
+were anything more dignified than a whitewashed negro. But there were
+
+some boobies and bumpkins there, who, by their intense greenness, must
+
+have come from the heart and centre of all verdure. Queequeg caught
+
+one of these young saplings mimicking him behind his back. I thought
+
+the bumpkin's hour of doom was come. Dropping his harpoon, the brawny
+
+savage caught him in his arms, and by an almost miraculous dexterity
+
+and strength, sent him high up bodily into the air; then slightly 
+
+page 60
+
+
+
+tapping his stern in mid-somerset, the fellow landed with bursting
+
+lungs upon his feet, while Queequeg, turning his back upon him,
+
+lighted his tomahawk pipe and passed it to me for a puff. 
+
+
+
+"Capting! Capting!" yelled the bumpkin, running towards that officer;
+
+"Capting, Capting, here's the devil." 
+
+
+
+"Hallo, you sir," cried the Captain, a gaunt rib of the sea, stalking
+
+up to Queequeg, "what in thunder do you mean by that? Don't you know
+
+you might have killed that chap?" 
+
+
+
+"What him say?" said Queequeg, as he mildly turned to me. 
+
+
+
+"He say," said I, "that you came near kill-e that man there," pointing
+
+to the still shivering greenhorn. 
+
+
+
+"Kill-e," cried Queequeg, twisting his tattooed face into an unearthly
+
+expression of disdain, "ah! him bevy small-e fish-e; Queequeg no
+
+kill-e so small-e fish-e; Queequeg kill-e big whale!" 
+
+
+
+"Look you," roared the Captain, "I'll kill-e you, you cannibal, if you
+
+try any more of your tricks aboard here; so mind your eye." 
+
+
+
+But it so happened just then, that it was high time for the Captain to
+
+mind his own eye. The prodigious strain upon the main-sail had parted
+
+the weather-sheet, and the tremendous boom was now flying from side to
+
+side, completely sweeping the entire after part of the deck. The poor
+
+fellow whom Queequeg had handled so roughly, was swept overboard; all
+
+hands were in a panic; and to attempt snatching at the boom to stay
+
+it, seemed madness. It flew from right to left, and back again, almost
+
+in one ticking of a watch, and every instant seemed on the point of
+
+snapping into splinters. Nothing was done, and nothing seemed capable
+
+of being done; those on deck rushed towards the bows, and stood eyeing
+
+the boom as if it were the lower jaw of an exasperated whale. In the
+
+midst of this consternation, Queequeg dropped deftly to his knees, and
+
+crawling under the path of the boom, whipped hold of a rope, secured
+
+one end to the bulwarks, and then flinging the other like a lasso,
+
+caught it round the boom as it swept over his head, and at the next
+
+jerk, the spar was that way trapped, and all was safe. The schooner
+
+was run into the wind, and while the hands were clearing away the
+
+stern boat, Queequeg, stripped to the waist, darted from the side with
+
+a long living arc of a leap. For 3 
+
+page 61
+
+
+
+minutes or more he was seen swimming like a dog, throwing his long
+
+arms straight out before him, and by turns revealing his brawny
+
+shoulders through the freezing foam. I looked at the grand and
+
+glorious fellow, but saw no one to be saved. The greenhorn had gone
+
+down. Shooting himself perpendicularly from the water, Queequeg now
+
+took an instant's glance around him, and seeming to see just how
+
+matters were, dived down and disappeared. A few minutes more, and he
+
+rose again, one arm still striking out, and with the other dragging a
+
+lifeless form. The boat soon picked them up. The poor bumpkin was
+
+restored. All hands voted Queequeg a noble trump; the captain begged
+
+his pardon. From that hour I clove to Queequeg like a barnacle; yea,
+
+till poor Queequeg took his last long dive. 
+
+
+
+Was there ever such unconsciousness? He did not seem to think that he
+
+at all deserved a medal from the Humane and Magnanimous Societies. He
+
+only asked for water - fresh water - something to wipe the brine off;
+
+that done, he put on dry clothes, lighted his pipe, and leaning
+
+against the bulwarks, and mildly eyeing those around him, seemed to be
+
+saying to himself - "It's a mutual, joint-stock world, in all
+
+meridians. We cannibals must help these Christians."
+
+

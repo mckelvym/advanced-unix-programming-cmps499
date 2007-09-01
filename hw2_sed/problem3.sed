@@ -1,0 +1,9 @@
+/1/w problem3.sedoutput.one.dat
+/2/w problem3.sedoutput.two.dat
+/3/w problem3.sedoutput.three.dat
+/4/w problem3.sedoutput.four.dat
+/5/w problem3.sedoutput.five.dat
+/6/w problem3.sedoutput.six.dat
+/7/w problem3.sedoutput.seven.dat
+/8/w problem3.sedoutput.eight.dat
+/9/w problem3.sedoutput.nine.dat

@@ -1,0 +1,36 @@
+<html><head><title>CMPS 499 002</title></head><body background="hw03_files/pmarble.jpg">
+
+<hr>
+<h1 align="center">CMPS499/CMPS659 Advanced Unix Programming</h1>
+<hr>
+<h2>Assignment3 - awk<br>
+Due: Friday September 15th at 9:55am</h2>
+<p>
+</p><p>
+You are to write an awk script that will read data from the <b>last</b> command
+and gather statistics related to console and ftp usage of a computer for all
+users.
+</p>
+<p></p>
+For the following sample input:
+<p></p><pre>mgr5211   console      ip70-189-46-223. Fri Sep  7 03:46   still logged in
+mgr5211   console      ip70-189-46-223. Thu Sep  6 18:32 - 18:43  (00:10)
+mgr5211   ftp          ip70-189-46-223. Thu Sep  6 18:31 - 20:51  (02:19)
+mgr5211   ftp          room410.cacs.lou Thu Sep  6 12:50   still logged in
+mgr5211   ftp          ip70-189-46-223. Wed Sep  5 20:33 - 20:35  (00:02)
+mgr5211   console      ip70-189-46-223. Wed Sep  5 20:03 - 20:08  (00:05)
+mgr5211   pts/2        room410.cacs.lou Tue Sep  4 07:50 - 07:48  (23:58)
+</pre>
+<p></p>
+your script should report something along the lines of: 
+<p></p><pre>mgr5211 had 15 seconds of console usage 
+mgr5211 had 2 minutes and 21 seconds of ftp usage.
+<p></p></pre>
+<p></p>
+Test your script on one of the ucs systems, rather than your home system
+or laptop, so that there will be meaningful data as input.
+<p>
+You must use the <b>submit</b> command on the ucs systems to submit your
+script and output file from the script to mgr5211.
+
+</p></body></html>

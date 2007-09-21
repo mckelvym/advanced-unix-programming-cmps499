@@ -1,0 +1,63 @@
+<html><head><title>CMPS 499 002</title></head><body background="hw04_files/pmarble.jpg">
+
+<hr>
+<h1 align="center">CMPS499 Advanced Unix Programming</h1>
+<hr>
+<h2 align="center">Assignment 4 - sh</h2>
+<h2 align="center">Due September 21, 2007</h2>
+<p>
+</p><p>
+</p><ul>
+You are to write a sh script that will create class accounts for students registered for a specified
+course.  Your script must do the following:
+<p></p>
+<ul>
+<li>Prompt the user for the name of the file containing a roster for the course.
+</li><li>Prompt the user for the course (ie MATH109, STAT427).
+</li><li>Prompt the user for the course section number (ie 001, 002)
+</li><li>Read the roster file and create a file of password entries for
+all students listed on the roster. A password
+entry has the following fields: username (use the student's clid),
+password (leave blank),
+user id (a unique number), group id, real name, home directory, and
+login shell. The seven fields
+are separted from each other by a ":" character. Use 1000 as the first
+user id, and 1000
+for the group. All students should have a unique username and user id
+and belong to the same group. The home directories will be
+under the current working directory within a directory with the class
+name and section number (ie MATH1031, STAT4272).
+Each student's home directory will be named with the student's clid.
+</li><li>After all entries have been created, close the password file.
+</li><li>Create the class directory (ie MATH1031).
+</li><li>For each student in the password file, create the student's home directory under the class directory.
+</li><li>Create a .profile file for each student and insert a set of initialization commands into the file.
+</li></ul>
+<p></p>
+<a href="http://web.cacs.louisiana.edu/%7Emgr/499/fa07roster">This</a>
+is the link for the roster that you will need for this assignment. It
+consists of a CLID and student name.
+Since only the root user can create class accounts, your script must
+insure that only you and myself, mgr5211, can run the script.
+Also, once the scripts starts processing the roster it should not be
+interruptable.
+<p></p>
+The contents of the .profile initialization file should contain at least the following:
+<pre>if [ "$TERM" = "" ]
+then
+        if /bin/i386
+        then
+                TERM=sun-color
+        else
+                TERM=sun
+        fi
+        export TERM
+fi
+
+
+
+
+<hr>
+<h3>Submit your script file using the assignment name <b>adduser</b> no later than the start of class on September 21th.
+
+</h3></pre></ul></body></html>

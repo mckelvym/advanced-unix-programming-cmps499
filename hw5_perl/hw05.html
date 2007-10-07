@@ -1,0 +1,60 @@
+<html><head><title>CMPS 499 002</title></head><body background="hw05_files/pmarble.jpg">
+
+<hr>
+<h1 align="center">CMPS499 Advanced Unix Programming<p>Fall 2007</p></h1>
+<hr>
+<h2>Assignment  5 - <a href="http://web.cacs.louisiana.edu/%7Emgr/450/burks/language/perl/index.htm">perl</a></h2>
+<p>
+</p><h3>Due: October 15th in class.</h3>
+<p></p><p>
+You are to write a perl script that will generate the static host database
+file for a remote network.  Your script should accept as arguments (or prompt for, 
+if missing) 
+the remote network's domain name and the name of the remote network's Domain Network Server.
+It should then query
+the server for a list of known systems and aliases and generate a host file
+from the server's responses.
+</p><p>
+</p><p>
+The output from the script should be a text file that follows the standard
+host database file format (see <b>man hosts</b>) and contains every host
+in the remote network listed in order by IP address.  Each host should
+also include a list of their aliases.
+</p><p></p><p>
+See <b>man host</b> for information on how to query a remote server.  Different
+servers may respond with different formats.  Your scripts should accept replies
+from DNS servers that use the format used by the CACS DNS server.  Your script
+should report a "Format error" for any other type of server response.
+</p><p>
+</p><p>
+Your script should use <b>/home/mgr5211/host</b> for the host command on the UCS systems
+as the default <b>host</b> command will not work with all domain servers.  The default
+<b> host</b> command on the CACS systems will work.
+</p><p></p><p>Use the command <b>/home/mgr5211/host -l cacs.louisiana.edu. bayou.cacs.louisiana.edu.</b> to
+view the output from the CACS DNS server (the extra periods are needed.)
+</p><p>
+To associate the output of a command with a file in perl you can use the following:
+</p><pre>open( MYFILE, "ls -l|");
+
+while (&lt;MYFILE&gt;) {
+    ...
+}
+</pre>
+The command is simply passed as a string to the open function with the
+output pipe ( | ) as the last character of the string. You can also
+send output to a command by having the output pipe as the first
+character. For example:
+<pre>open( MYIN, "/home/mgr5211/host -l cacs.louisiana.edu. bayou.cacs.louisiana.edu. |");
+open( MYOUT, "| sort" );
+
+while ( &lt;MYIN&gt; ) {
+	print MYOUT ;
+}
+
+close MYOUT;
+</pre>
+This example simply reads the output from the host command and writes it to the sort command.
+<p>
+Submit your solution using the assignment name <b>perl</b>
+
+</p></body></html>
